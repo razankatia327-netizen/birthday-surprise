@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مفاجأة عيد الميلاد</title>
+<style>
+  * {margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;}
+  body, html {width:100%; height:100%; background:black; display:flex; justify-content:center; align-items:center; flex-direction:column; overflow:hidden;}
+  .page {position:absolute; top:0; left:0; width:100%; height:100%; display:flex; justify-content:center; align-items:center; flex-direction:column; transition: all 0.5s; opacity:0; pointer-events:none; padding:20px;}
+  .page.active {opacity:1; pointer-events:auto;}
+  h1 {font-size:3em; color:#ff4d6d; margin-bottom:30px; text-align:center;}
+  .boxes {display:flex; justify-content:center; align-items:center;}
+  .box {width:100px; height:100px; margin:20px; background:#ff4d6d; border-radius:15px; cursor:pointer; display:flex; justify-content:center; align-items:center; color:white; font-size:1.2em; transition:0.3s;}
+  .box:hover {transform:scale(1.2);}
+  .message-box {margin-top:20px; font-size:1.5em; color:yellow; text-align:center;}
+  button.choice {padding:15px 25px; font-size:1.2em; margin:10px; cursor:pointer; border:none; border-radius:10px; background:#ff4d6d; color:white; transition:0.3s;}
+  button.choice:hover {transform:scale(1.1);}
+  /* قلوب متطايرة */
+  .heart {
+    position:absolute;
+    font-size:24px;
+    color:red;
+    animation: floatUp 2s linear forwards;
+    pointer-events: none;
+  }
+  @keyframes floatUp {
+    0% {opacity:1; transform:translateY(0) scale(1);}
+    100% {opacity:0; transform:translateY(-300px) scale(1.5);}
+  }
+
+  /* الصفحة الثالثة - نص وردي */
+  .final-text {
+    max-width: 900px;
+    padding: 30px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.03);
+    color: #ff8fb1; /* rose/pink shade */
+    font-size: 1.25rem;
+    line-height: 1.7;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(255,143,177,0.08);
+  }
+
+  /* زر الرجوع (اختياري) */
+  .btn-back {
+    margin-top: 20px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: none;
+    background: rgba(255,143,177,0.9);
+    color: white;
+    cursor: pointer;
+  }
+  .btn-back:hover { transform: scale(1.03); }
+</style>
+</head>
+<body>
+
+<!-- الصفحة 1: لعبة الصناديق -->
+<div class="page active" id="page1">
+  <h1>Find HAPPY BIRTHDAY MSG 🎁</h1>
+  <div class="boxes">
+    <div class="box" onclick="checkBox(0)">?</div>
+    <div class="box" onclick="checkBox(1)">?</div>
+    <div class="box" onclick="checkBox(2)">?</div>
+  </div>
+  <div class="message-box" id="boxMessage"></div>
+</div>
+
+<!-- الصفحة 2: لعبة Guess how much I love you -->
+<div class="page" id="page2">
+  <h1 style="font-size:3em; color:pink; text-align:center; margin-bottom:30px;">Guess how much I love you 💖</h1>
+  <div>
+    <button class="choice" onclick="chooseLove(1)">1%</button>
+    <button class="choice" onclick="chooseLove(50)">50%</button>
+    <button class="choice" onclick="chooseLove(100)">100%</button>
+  </div>
+  <div class="message-box" id="loveMessage" style="font-size:2em; color:pink; margin-top:20px;"></div>
+</div>
+
+<!-- الصفحة 3: رسالة خاصة (مكتوبة باللون الوردي) -->
+<div class="page" id="page3">
+  <div class="final-text" id="finalMessage">
+    It feels like a loss that I didn’t know you sooner, but that doesn’t matter—I want to be with you for as long as possible. Happy birthday, my love! May you grow older with me every year, and may your life be long and full, with me being something special in it. I may not be the best person in the world, but I want to be the best thing in yours… Take care of yourself, shine bright, and stay optimistic, because anything that makes you better makes me better too. I love you ❤️
+  </div>
+
+  <!-- زر اختياري للعودة/التعديل -->
+  <button class="btn-back" onclick="restart()">See it again</button>
+</div>
+
+<script>
+let correctBox = Math.floor(Math.random()*3); // الصندوق الصحيح عشوائي
+function checkBox(n){
+  const msgBox = document.getElementById('boxMessage');
+  if(n === correctBox){
+    msgBox.textContent = "HAPPY BIRTHDAY! 🎉";
+    setTimeout(()=>{nextPage(2);}, 1000);
+  } else {
+    msgBox.textContent = "Try Again! 😅";
+  }
+}
+
+function nextPage(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page'+n).classList.add('active');
+  // إعادة تعيين attempts عند الدخول لصفحة 2 لأول مرة
+  if(n === 2){ attempts = 0; document.getElementById('loveMessage').textContent = ''; }
+}
+
+// الصفحة 2: لعبة حب
+let attempts = 0;
+function chooseLove(value){
+  const msgBox = document.getElementById('loveMessage');
+
+  if(attempts < 2){
+    const messages = {
+      1: ["hehehe","no way 😆"," 😜"],
+      50: [" 😉 try again","50% haaaa 😏"," 😘"],
+      100: [" 💖 no!","100%! 😍 hmmm","100% more than 🌹"]
+    };
+    msgBox.textContent = messages[value][attempts];
+  } else {
+    // بعد المحاولة الثالثة تظهر الرسالة النهائية مع قلوب متطايرة
+    msgBox.textContent = "I LOVE YOU 100000000000000% 💖💖💖";
+    createHearts(30);
+    setTimeout(()=>{nextPage(3);}, 2500);
+  }
+  attempts++;
+}
+
+// إنشاء قلوب متطايرة
+function createHearts(count){
+  for(let i=0;i<count;i++){
+    const heart = document.createElement('div');
+    heart.classList.add('heart');
+    // توزيع عشوائي أفقياً، وتبديل لون/حجم بسيط
+    heart.style.left = Math.random()*window.innerWidth + 'px';
+    heart.style.fontSize = (18 + Math.random()*36)+'px';
+    heart.textContent = '💖';
+    document.body.appendChild(heart);
+    setTimeout(()=>{heart.remove();}, 2200);
+  }
+}
+
+// زر إعادة العرض / إعادة التشغيل
+function restart(){
+  // إعادة تعيين الصفحة للبداية
+  correctBox = Math.floor(Math.random()*3);
+  attempts = 0;
+  document.getElementById('boxMessage').textContent = '';
+  document.getElementById('loveMessage').textContent = '';
+  nextPage(1);
+}
+</script>
+
+</body>
+</html>
